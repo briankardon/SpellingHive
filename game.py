@@ -1,8 +1,12 @@
 from words import dictionary, generate_game_info, ALPHABET
 from functools import wraps
+import uuid
+from random import choice
 
 # test_pangram = 'spelling'
 # test_words = ['line', 'sign', 'less', 'sell', 'single', 'else', 'seen', 'engine', 'lines', 'sense', 'selling', 'gene', 'signs', 'singles', 'sleep', 'nine', 'seeing', 'engines', 'lens', 'legs', 'penis', 'lies', 'pipe', 'pipeline', 'pine', 'pills', 'slip', 'nipples', 'pill', 'spin', 'illness', 'ieee', 'genes', 'lenses', 'pissing', 'sleeping', 'neil', 'sing', 'eggs', 'espn', 'singing', 'sees', 'piss', 'isle', 'penn', 'peeing', 'glen', 'lips', 'inns', 'signing', 'sells', 'spell', 'genesis', 'inline', 'pins', 'glenn', 'ellis', 'nipple', 'ellen', 'spelling', 'leslie', 'ping', 'issn', 'pipes', 'pens', 'spies', 'sleeps', 'spine']
+tribes = ['Ancylaini', 'Anthophorini', 'Apini', 'Bombini', 'Centridini', 'Ctenoplectrini', 'Emphorini', 'Ericrocidini', 'Eucerini', 'Euglossini', 'Exomalopsini', 'Isepeolini', 'Melectini', 'Meliponini', 'Osirini', 'Protepeolini', 'Rhathymini', 'Tapinotaspidini', 'Tarsaliini', 'Tetrapediini', 'Teratognathini', 'Allodapini', 'Ceratinini', 'Manueliini', 'Xylocopini'];
+
 
 class WordError(Exception):
     """Exception raised when a word is not valid."""
@@ -30,6 +34,7 @@ def check_id_available(func):
 class Game:
     def __init__(self, letters=None, words=None):
         self.players = {}
+        self.team_names = {}
         self.played_words = []
         self.started = False
         self.finished = False
@@ -65,6 +70,7 @@ class Game:
         if remove_players:
             # Delete all players
             self.players = {}
+            self.cull_empty_team_names()
         else:
             # Don't delete players, just clear game info
             for id in self.players:
@@ -82,15 +88,36 @@ class Game:
 
         self.required_letter = game_info['required_letter']
 
+    def is_player(self, id):
+        if id in self.players:
+            return self.players[id]
+        else:
+            return False
+
+    def team_name_exists(self, team_name):
+        return team_name in self.team_names.values()
+
     @check_id_available
-    def add_player(self, id, name, score=0, played_words=None):
+    def add_player(self, id, name, score=0, played_words=None, team_id=None, team_name=""):
+        if len(team_name) == 0:
+            while len(team_name) == 0 or self.team_name_exists(team_name):
+                team_name = choice(tribes)
+
+        if team_id is None:
+            team_id = uuid.uuid4().hex
+            self.team_names[team_id] = team_name
+        else:
+            if team_id not in self.team_names:
+                self.team_names[team_id] = team_name
+
         if played_words is None:
             played_words = []
 
         self.players[id] = dict(
             name=name,
             score=score,
-            played_words=played_words
+            played_words=played_words,
+            team=team_id
         )
 
     @check_id_exists
@@ -108,11 +135,65 @@ class Game:
     @check_id_exists
     def remove_player(self, id):
         del self.players[id]
+        self.cull_empty_team_names()
+
+    @check_id_exists
+    def set_player_team(self, id, team_id):
+        self.players[id]['team'] = team_id
+
+    def cull_empty_team_names(self):
+        team_ids = self.get_team_ids()
+        empty_team_ids = []
+        for team_id in self.team_names:
+            if team_id not in team_ids:
+                empty_team_ids.append(team_id)
+        for team_id in empty_team_ids:
+            del self.team_names[team_id]
+
+    def get_player_team(self, id):
+        return self.players[id]['team']
+
+    def get_player_team_name(self, id):
+        team_id = self.players[id]['team']
+        return self.team_names[team_id]
+
+    def get_team_members(self, team_id):
+        return [id for id in self.players if self.players[id]['team'] == team_id]
+
+    def get_team_ids(self):
+        return set([self.players[id]['team'] for id in self.players])
+
+    def get_team_name(self, team_id):
+        if team_id in self.team_names:
+            return self.team_names[team_id]
+        else:
+            return ''
+
+    def get_teams(self):
+        return {team_id:self.get_team_name(team_id) for team_id in self.get_team_ids()}
+
+    def get_team_scores(self):
+        team_scores = {}
+        for team_id in self.get_teams():
+            score = 0
+            for id in self.get_team_members(team_id):
+                score += self.players[id]['score']
+            team_scores[team_id] = score
+        return team_scores
+
+    def set_team_name(self, team_id, team_name):
+        self.team_names[team_id] = team_name
+
+    @check_id_exists
+    def set_player_team_name(self, id, team_name):
+        team_id = self.get_player_team(id)
+        self.set_team_name(team_id, team_name)
 
     @check_id_exists
     def play_word(self, id, word):
         message = ''
         score = 0
+        word = word.lower()
         if not self.started:
             message = "Game not started yet!"
         elif not self.finished:
@@ -141,11 +222,28 @@ class Game:
         for id in self.players:
             score = self.players[id]['score']
             if score > best_score:
+                # New best score
                 winner_ids = [id]
                 best_score = score
             elif score == best_score:
+                # Tie
                 winner_ids.append(id)
         return winner_ids
+
+    def get_winner_team(self):
+        best_score = -1
+        winner_team_ids = []
+        team_scores = self.get_team_scores()
+        for team_id in team_scores:
+            score = team_scores[team_id]
+            if score > best_score:
+                # New best score
+                winner_team_ids = [team_id]
+                best_score = score
+            elif score == best_score:
+                # Tie
+                winner_team_ids.append(id)
+        return winner_team_ids
 
     def validate_word(self, word):
         word = word.lower()
@@ -159,6 +257,8 @@ class Game:
             raise WordError('Word ("{w}") already found'.format(w=word))
         if self.required_letter not in word:
             raise WordError('Word ("{w}") must contain the required letter ("{L}")'.format(w=word, L=self.required_letter))
+        if word not in self.words:
+            raise WordError('Word ("{w}") not in word list'.format(w=word))
 
     def is_pangram(self, word):
         return set(word) == set(self.letters)

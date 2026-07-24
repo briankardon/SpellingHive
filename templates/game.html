@@ -3,37 +3,48 @@
   <head>
     <meta charset="UTF-8">
     <title>{% block title %}SpellingHive{% endblock %}</title>
-    <script src="{{ url_for('static', filename='game.js') }}"></script>
+    <script src="{{ url_for('static', filename='draw.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='main.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='game.js') }}" defer></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/main.css') }}">
     <script src="https://cdn.socket.io/4.8.3/socket.io.min.js" defer integrity="sha384-kzavj5fiMwLKzzD1f8S7TeoVIEi7uKHvbTA3ueZkrzYq75pNQUiUi6Dy98Q3fxb0" crossorigin="anonymous"></script>
   </head>
   <body>
-    <h1>SpellingHive</h1>
-    <nav>
-    </nav>
-    <section class="content">
-      <div id="canvas_container">
-        <canvas id="main_canvas"></canvas>
-        <div id="letters"></div>
-      </div>
-      <div id="controls">
-        <input
-          type="text"
-          id="play_word_input"
-          name="play_word"
-          required
-          minlength="0"
-          maxlength="20"
-          value=""
-          size="20" />
-      </div>
-      <div id="word-lists-container">
-      </div>
-      <label for="chat_input">Chat</label>
-      <input id="chat_input" type="text" />
-      <button id="end_game_button">End game</button>
-      <div id="messages">
-      </div>
-    </section>
+    <div id="main">
+      <h1>SpellingHive</h1>
+      <nav>
+      </nav>
+      <section class="content">
+        <div id="canvas_container" class="row">
+          <canvas id="main_canvas"></canvas>
+          <div id="letters"></div>
+        </div>
+        <div class="row">
+          <textarea
+            id="play_word_input"
+            name="play_word"
+            >
+          </textarea>
+        </div>
+        <div class="row">
+          <button id="submit_word_button" class="button_pair">Submit</button>
+          <button id="shuffle_button" class="button_pair">Shuffle</button>
+        </div>
+        <div id="word-lists-container" class="row">
+        </div>
+        <div class="row">
+          <label for="chat_input">Chat</label>
+          <input id="chat_input" type="text" />
+        </div>
+        <div class="row">
+        <button id="end_game_button">End game</button>
+        </div>
+        <div id="messages">
+        </div>
+      </section>
+    </div>
+    <!-- <div id="loading">
+      Loading...
+    </div> -->
   </body>
 </html>

@@ -1,10 +1,25 @@
 var UI = {}
 var game_state;
-var socket;
-var my_id;
+var letter_order = [0, 1, 2, 3, 4, 5, 6];
 
-function go_to_lobby() {
-  window.location.href = '/lobby';
+function shuffle_letters() {
+  shuffle(letter_order);
+}
+
+function shuffle(array) {
+  let currentIndex = array.length;
+
+  // While there remain elements to shuffle...
+  while (currentIndex != 0) {
+
+    // Pick a remaining element...
+    let randomIndex = Math.floor(Math.random() * currentIndex);
+    currentIndex--;
+
+    // And swap it with the current element.
+    [array[currentIndex], array[randomIndex]] = [
+      array[randomIndex], array[currentIndex]];
+  }
 }
 
 function update_game_state_display() {
@@ -29,11 +44,12 @@ function update_word_lists() {
     const word_list = document.createElement("div");
     word_list.classList.add('word-list');
     const player_name_line = document.createElement("p");
-    player_name_line.textContent = "Player: " + player_name + ' (' + player_id + ')';
+    const score = game_state.players[player_id].score;
+    player_name_line.textContent = "Player: " + player_name + ' (' + score + ' points)'; // + ' (' + player_id + ')';
     word_list.append(player_name_line);
     for (const word of game_state.players[player_id].played_words) {
       const word_line = document.createElement("p");
-      word_line.textContent = word;
+      word_line.textContent = word.toUpperCase();
       word_list.append(word_line);
     }
     UI.word_lists_container.append(word_list);
@@ -43,19 +59,34 @@ function update_letter_display() {
   if (!game_state) {
     return;
   }
-  console.log('updating letters:', game_state.letters);
-  UI.letters.textContent = game_state.letters.join(' ').toUpperCase()
+  let display_letters = letter_order.map(index => game_state.letters[index]);
+  let optional_letters = display_letters.filter(letter => letter != game_state.required_letter).map(letter => letter.toUpperCase());
+  let required_letter = game_state.required_letter.toUpperCase();
+
+  let x = UI.canvas.width/2;
+  let y = UI.canvas.height/2;
+  let r_cell = 30;
+  let margin = 2;
+  let color = 'yellow';
+  let letter_color = 'black';
+  let required_letter_color = 'orangered';
+
+  clear_canvas(UI.canvas, UI.ctx);
+  UI.hover_regions = draw_hive(UI.ctx, x, y, r_cell, margin, optional_letters, required_letter, color, letter_color, required_letter_color);
+
+  // let display_letters = [...game_state.letters];
+  // // Use personal display order
+  // let required_index = display_letters.indexOf(game_state.required_letter);
+  // display_letters.splice(required_index, 1, '*' + game_state.required_letter + '*')
+  // UI.letters.textContent = display_letters.join(' ').toUpperCase()
 }
 
-function show_message(message) {
-  const new_message = document.createElement("span");
-  new_message.textContent = message;
-  new_message.classList.add('message');
-  UI.messages.append(new_message);
-  setTimeout(
-    function() {new_message.remove()},
-    4000
-  )
+function submitWords() {
+  let words = UI.play_word_input.value.split('\n').map(word => word.trim()).filter(word => word.length > 0);
+  for (word of words) {
+    socket.emit('play_word', { data: word, id: my_id });
+  }
+  UI.play_word_input.value = '';
 }
 
 document.addEventListener("DOMContentLoaded", function() {
@@ -70,34 +101,36 @@ document.addEventListener("DOMContentLoaded", function() {
   UI.end_game_button = document.getElementById('end_game_button');
   UI.chat_input = document.getElementById('chat_input');
   UI.messages = document.getElementById('messages');
+  UI.shuffle_button = document.getElementById('shuffle_button')
+  UI.submit_word_button = document.getElementById('submit_word_button');
+  UI.hover_regions;
 
   UI.end_game_button.onclick = function (event) {
-    socket.emit('new_game_request', {data: ''});
+    socket.emit('end_game_request', { data: '', id: my_id });
   };
-
-  // var socket = io();  // Uses html server address/port
-  socket = io({
-    transports: ['polling'],
-    reconnection: true,
-    reconnectionAttempts: 10,
-    reconnectionDelay: 1000
-  });
+  UI.shuffle_button.onclick = function (event) {
+    shuffle_letters();
+    update_letter_display();
+  };
 
   UI.play_word_input.addEventListener('keydown', function(event) {
     // Check if the pressed key is "Enter"
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && (event.getModifierState("Control") + event.getModifierState("Alt") + event.getModifierState("Meta")) > 0) {
       event.preventDefault();
-      socket.emit('play_word', {data: UI.play_word_input.value});
-      return false;
+      submitWords();
     }
   });
+  UI.submit_word_button.onclick = function(event) {
+    submitWords();
+  }
   UI.chat_input.addEventListener('keydown', function(event) {
     // Check if the pressed key is "Enter"
     if (event.key === 'Enter') {
-      socket.emit('chat', {data: UI.chat_input.value});
+      socket.emit('chat', { data: UI.chat_input.value, id: my_id });
       UI.chat_input.value = '';
     }
   });
+
   socket.on('letters', function(msg) {
     game_state.letters = msg.data;
     update_letter_display();
@@ -117,37 +150,15 @@ document.addEventListener("DOMContentLoaded", function() {
   socket.on('your_id', function(msg) {
     my_id = msg.data;
   });
-  socket.on('connect', function(msg) {
-  });
+  // socket.on('connect', function(msg) {
+  // });
 
   socket.on('message', function(msg) {
     show_message(msg.data);
   });
 
   // Request a new game from server
-  socket.emit('new_game_request');
+  socket.emit('update_request', { data: "", id: my_id });
+  // socket.emit('new_game_request', { data: "", id: my_id });
 
-  // socket.on('player_removed', function(msg) {
-  //   log_msg('player_removed event:', msg)
-  // });
-  // socket.on('player_added', function(msg) {
-  //   log_msg('player_added event:', msg)
-  // });
-  // socket.on('rename', function(msg) {
-  //   log_msg('rename event:', msg)
-  // });
-  // socket.on('play_word', function(msg) {
-  //   log_msg('play_word event:', msg)
-  // });
-  // socket.on('player_info', function(msg) {
-  //   log_msg('player_info event:', msg)
-  // });
-  // socket.on('disconnect', function(msg) {
-  //   log_msg('disconnect event:', msg)
-  // });
-
-  // broadcast_form.submit(function(event) {
-  //     socket.emit('my broadcast event', {data: document.getElementById('broadcast_data').val()});
-  //     return false;
-  // });
 });

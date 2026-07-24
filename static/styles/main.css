@@ -10,21 +10,38 @@ h1 {
   text-align: center;
 }
 
+.row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 #word-lists-container {
   display: flex;         /* Activates the flexbox layout engine */
   gap: 20px;             /* Adds clean spacing between your columns */
   width: 100%;           /* Ensures the container fills its parent space */
+  margin-top: 5px;
+  margin-bottom: 5px;
 }
+.word-list {
+  flex: 1;               /* Forces both text boxes to have equal width */
+  padding: 15px;
+  border: 1px solid #ccc;
+  height: 100%;
+}
+
 
 .list {
   padding: 15px;
   border: 1px solid #ccc;
 }
 
-.word-list {
-  flex: 1;               /* Forces both text boxes to have equal width */
-  padding: 15px;
-  border: 1px solid #ccc;
+button.inline_button {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 2px;
+  margin-right: 2px;
 }
 
 #messages {
@@ -33,6 +50,13 @@ h1 {
   gap: 20px;
   width: 100%
 }
+
+/* #main {
+  display: none;
+}
+#loading {
+  display: block;
+} */
 
 .message {
   flex: 1;
@@ -50,4 +74,21 @@ h1 {
     opacity: 0; /* Smoothly fades to transparent over the last 1 second */
     display: none; /* Optional: Hides it visually, though it still occupies space */
   }
+}
+
+textarea {
+  font: 20px Arial;
+  width: max(25%, 100px);
+  height: 5em;
+  background: 'grey';
+  color: 'yellow';
+  text-align: center;
+  margin: 2px;
+}
+
+.button_pair {
+  font: 20px Arial;
+  width: calc(max(25%, 100px)/2);
+  height: 2em;
+  margin: 2px;
 }
