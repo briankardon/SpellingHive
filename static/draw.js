@@ -48,16 +48,20 @@ function draw_hive(ctx, x, y, r_cell, margin, letters, required_letter, color, l
     const yk = coords.ys[k % 6];
     draw_hex(ctx, xk, yk, r_cell, letters[k], color, letter_color, 30);
     regions.push({
-      x: xk,
-      y: yk,
-      r: r_cell
+      x:  xk,
+      y:  yk,
+      r:  r_cell,
+      r2: r_cell*r_cell,
+      L: letters[k]
     });
   }
   draw_hex(ctx, x, y, r_cell, required_letter, color, required_letter_color, 30);
   regions.push({
-    x: x,
-    y: y,
-    r: r_cell
+    x:  x,
+    y:  y,
+    r:  r_cell,
+    r2: r_cell*r_cell,
+    L: required_letter
   });
   return regions;
 }

@@ -76,6 +76,7 @@ class Game:
             for id in self.players:
                 self.players[id]['score'] = 0
                 self.players[id]['played_words'] = []
+                self.players[id]['done'] = False
 
         if letters is None or words is None:
             game_info = generate_game_info(dictionary)
@@ -97,11 +98,16 @@ class Game:
     def team_name_exists(self, team_name):
         return team_name in self.team_names.values()
 
+    def choose_random_team_name(self):
+        team_name = ''
+        while len(team_name) == 0 or self.team_name_exists(team_name):
+            team_name = choice(tribes)
+        return team_name
+
     @check_id_available
     def add_player(self, id, name, score=0, played_words=None, team_id=None, team_name=""):
         if len(team_name) == 0:
-            while len(team_name) == 0 or self.team_name_exists(team_name):
-                team_name = choice(tribes)
+            team_name = self.choose_random_team_name()
 
         if team_id is None:
             team_id = uuid.uuid4().hex
@@ -117,8 +123,16 @@ class Game:
             name=name,
             score=score,
             played_words=played_words,
-            team=team_id
+            team=team_id,
+            done=False
         )
+
+    @check_id_exists
+    def mark_player_done(self, id):
+        self.players[id]['done'] = True
+        if all([self.players[pid]['done'] for pid in self.players]):
+            self.finished = True
+            self.started = False
 
     @check_id_exists
     def get_player_info(self, id):
@@ -141,6 +155,15 @@ class Game:
     def set_player_team(self, id, team_id):
         self.players[id]['team'] = team_id
 
+    @check_id_exists
+    def clear_player_team(self, id):
+        # Create new team and put player on it
+        team_id = uuid.uuid4().hex
+        team_name = self.choose_random_team_name()
+        self.team_names[team_id] = team_name
+        self.players[id]['team'] = team_id
+        self.cull_empty_team_names()
+
     def cull_empty_team_names(self):
         team_ids = self.get_team_ids()
         empty_team_ids = []
@@ -157,6 +180,16 @@ class Game:
         team_id = self.players[id]['team']
         return self.team_names[team_id]
 
+    def get_team_info(self):
+        team_info = {}
+        for team_id in self.team_names:
+            team_info[team_id] = {}
+            team_info[team_id]['name'] = self.team_names[team_id]
+            team_info[team_id]['members'] = self.get_team_members(team_id)
+            team_info[team_id]['score'] = self.get_team_score(team_id)
+        return team_info
+
+
     def get_team_members(self, team_id):
         return [id for id in self.players if self.players[id]['team'] == team_id]
 
@@ -171,6 +204,12 @@ class Game:
 
     def get_teams(self):
         return {team_id:self.get_team_name(team_id) for team_id in self.get_team_ids()}
+
+    def get_team_score(self, team_id):
+        score = 0
+        for id in self.get_team_members(team_id):
+            score += self.players[id]['score']
+        return score
 
     def get_team_scores(self):
         team_scores = {}

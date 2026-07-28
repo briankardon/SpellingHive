@@ -24,13 +24,30 @@ h1 {
   margin-top: 5px;
   margin-bottom: 5px;
 }
+.word-list-wrapper {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;               /* Forces both text boxes to have equal width */
+}
+.word-list-header {
+  flex: 1;               /* Forces both text boxes to have equal width */
+}
 .word-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  /* Optional: Adds space between the columns and rows */
+  gap: 16px;
+
   flex: 1;               /* Forces both text boxes to have equal width */
   padding: 15px;
   border: 1px solid #ccc;
   height: 100%;
 }
+.word {
 
+}
 
 .list {
   padding: 15px;
@@ -45,21 +62,18 @@ button.inline_button {
 }
 
 #messages {
-  display: flex;
-  flex-direction: column;
+  background-color: transparent;
   gap: 20px;
-  width: 100%
+  width: 100%;
+  position: fixed;
+  top: 5px;
+  left: 5px;
+  width: max(30%, 100px);
+  height: 100%;
+  pointer-events: none;
 }
-
-/* #main {
-  display: none;
-}
-#loading {
-  display: block;
-} */
 
 .message {
-  flex: 1;
   animation: fadeOutEffect var(--message-fade-time) forwards;
 }
 
@@ -80,15 +94,29 @@ textarea {
   font: 20px Arial;
   width: max(25%, 100px);
   height: 5em;
-  background: 'grey';
+  background-color: 'grey';
   color: 'yellow';
   text-align: center;
   margin: 2px;
+  text-transform: uppercase;
 }
 
-.button_pair {
+.large_button {
   font: 20px Arial;
   width: calc(max(25%, 100px)/2);
   height: 2em;
+  margin: 2px;
+}
+
+label[for="chat_input"] {
+
+}
+
+.large_input {
+  font: 20px Arial;
+  width: max(25%, 100px);
+  height: 1.5em;
+  background-color: 'grey';
+  color: 'yellow';
   margin: 2px;
 }

@@ -41,18 +41,25 @@ function update_word_lists() {
     if (player_id == my_id) {
       player_name = "Me";
     }
+    const word_list_wrapper = document.createElement("div");
+    word_list_wrapper.classList.add('word-list-wrapper');
+
+    const word_list_header = document.createElement("div");
+    word_list_header.classList.add('word-list-header');
+    const score = game_state.players[player_id].score;
+    word_list_header.textContent = "Player: " + player_name + ' (' + score + ' points)'; // + ' (' + player_id + ')';
+
     const word_list = document.createElement("div");
     word_list.classList.add('word-list');
-    const player_name_line = document.createElement("p");
-    const score = game_state.players[player_id].score;
-    player_name_line.textContent = "Player: " + player_name + ' (' + score + ' points)'; // + ' (' + player_id + ')';
-    word_list.append(player_name_line);
     for (const word of game_state.players[player_id].played_words) {
-      const word_line = document.createElement("p");
+      const word_line = document.createElement("span");
+      word_line.classList.add('word');
       word_line.textContent = word.toUpperCase();
       word_list.append(word_line);
     }
-    UI.word_lists_container.append(word_list);
+    word_list_wrapper.append(word_list_header);
+    word_list_wrapper.append(word_list);
+    UI.word_lists_container.append(word_list_wrapper);
   }
 }
 function update_letter_display() {
@@ -130,6 +137,18 @@ document.addEventListener("DOMContentLoaded", function() {
       UI.chat_input.value = '';
     }
   });
+  UI.canvas.addEventListener('mousedown', event => {
+    let x = event.offsetX;
+    let y = event.offsetY;
+    let inside = UI.hover_regions.map(region => ((region.x - x)**2 + (region.y - y)**2) < region.r2);
+    for (let k = 0; k < inside.length; k++) {
+      if (inside[k]) {
+        UI.play_word_input.value = UI.play_word_input.value + UI.hover_regions[k].L;
+        return;
+      }
+    }
+
+  });
 
   socket.on('letters', function(msg) {
     game_state.letters = msg.data;
@@ -150,8 +169,14 @@ document.addEventListener("DOMContentLoaded", function() {
   socket.on('your_id', function(msg) {
     my_id = msg.data;
   });
-  // socket.on('connect', function(msg) {
-  // });
+  socket.on('go_to_lobby', function (msg) {
+    if (msg.delay == 0) {
+      go_to_lobby();
+    } else {
+      setTimeout(go_to_lobby, msg.delay);
+    }
+
+  });
 
   socket.on('message', function(msg) {
     show_message(msg.data);

@@ -31,7 +31,7 @@ function go_to_lobby() {
 }
 
 function show_message(message) {
-  const new_message = document.createElement("span");
+  const new_message = document.createElement("p");
   new_message.textContent = message;
   new_message.classList.add('message');
   UI.messages.append(new_message);

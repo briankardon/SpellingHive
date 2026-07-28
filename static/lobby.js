@@ -17,7 +17,7 @@ function update_game_state_display() {
 
 function update_player_list() {
   UI.player_list.replaceChildren();
-  const player_ids = Object.keys(game_state.players).sort(player_id => game_state.players[id].team);
+  const player_ids = Object.keys(game_state.players).sort(player_id => game_state.players[player_id].team);
   for (let player_id of player_ids) {
     let player_name = game_state.players[player_id].name;
     if (player_id == my_id) {
@@ -27,20 +27,31 @@ function update_player_list() {
 
     const player_name_span = document.createElement("span");
     let team_id = game_state.players[player_id].team;
-    let team_name = game_state.team_names[team_id];
+    let team_name = game_state.team_info[team_id].name;
     player_name_span.textContent = player_name + ' [Team ' + team_name + ']';
 
-    if (player_id != my_id) {
+    player_line.append(player_name_span);
+
+    if (player_id == my_id) {
+      if (game_state.team_info[team_id].members.length > 1) {
+        const leave_team_button = document.createElement("button");
+        leave_team_button.classList.add('inline_button');
+        leave_team_button.textContent = 'Leave team';
+        leave_team_button.onclick = function (event) {
+          socket.emit('set_team', { data: null, id: my_id })
+        };
+        player_line.append(leave_team_button);
+      }
+    } else {
       const team_up_button = document.createElement("button");
       team_up_button.classList.add('inline_button');
       team_up_button.textContent = 'Team up';
-      teamp_up_button.onclick(function (event) {
-        emit('set_team', { data: team_id, id: my_id })
-      });
+      team_up_button.onclick = function (event) {
+        socket.emit('set_team', { data: team_id, id: my_id })
+      };
+      player_line.append(team_up_button);
     }
 
-    player_line.append(player_name_span);
-    player_line.append(team_up_button);
     player_list.append(player_line);
   }
 

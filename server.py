@@ -132,6 +132,9 @@ def end_game_request(message):
     text_message = name + ' wants to end the game';
     print('sending chat:', text_message)
     broadcast_message(text_message)
+    game.mark_player_done(id)
+    if game.finished:
+        game_over()
 
 # def send_letters():
 #     emit('letters', {'data': game.letters})
@@ -143,7 +146,7 @@ def get_player_list():
 def get_client_game_state():
     return dict(
         players=game.players,
-        team_names=game.team_names,
+        team_info=game.get_team_info(),
         played_words=game.played_words,
         started = game.started,
         finished=game.finished,
@@ -219,11 +222,20 @@ def rename(message):
 def set_team(message):
     id = message['id']
     team_id = message['data']
-    old_team_name = game.get_player_team_name(id)
-    player_name = game.get_player_name(id)
-    game.set_player_team(id, team_id)
-    new_team_name = game.get_player_team_name(id)
-    update_client_game_state(message='{p} left team {ot} and joined team {nt}'.format(p=player_name, ot=old_team_name, nt=new_team_name))
+    if team_id is None:
+        # Left team
+        old_team_name = game.get_player_team_name(id)
+        player_name = game.get_player_name(id)
+        game.clear_player_team(id)
+        notification = '{p} left team {ot}'.format(p=player_name, ot=old_team_name)
+    else:
+        # Switched team
+        old_team_name = game.get_player_team_name(id)
+        player_name = game.get_player_name(id)
+        game.set_player_team(id, team_id)
+        new_team_name = game.get_player_team_name(id)
+        notification = '{p} left team {ot} and joined team {nt}'.format(p=player_name, ot=old_team_name, nt=new_team_name)
+    update_client_game_state(message=notification)
 
 @socketio.on('play_word')
 @update_sid
@@ -239,8 +251,15 @@ def play_word(message):
 def game_over():
     winner_ids = game.get_winner()
     winner_names = [game.get_player_name(id) for id in winner_ids]
-    message = json.dumps(dict(ids=winner_ids, names=winner_names))
+    if len(winner_names) == 1:
+        message = 'Game over: ' + winner_names[0] + ' wins!'
+    else:
+        message = 'Game over: Tie between ' + ' and '.join(winner_names)
     update_client_game_state(message=message)
+    send_players_to_lobby()
+
+def send_players_to_lobby():
+    emit('go_to_lobby', { 'data': '', 'delay': 5000 }, broadcast=True)
 
 @socketio.on('disconnect')
 @update_sid
