@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14110a">
+    <title>{% block title %}SpellingHive{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/main.css') }}">
+    {# Page scripts go here; order relative to socket.io is the same as before #}
+    {% block scripts %}{% endblock %}
+    <script src="https://cdn.socket.io/4.8.3/socket.io.min.js" defer integrity="sha384-kzavj5fiMwLKzzD1f8S7TeoVIEi7uKHvbTA3ueZkrzYq75pNQUiUi6Dy98Q3fxb0" crossorigin="anonymous"></script>
+  </head>
+  <body class="{% block body_class %}{% endblock %}">
+    <div id="main">
+      <header class="site-header">
+        <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Spelling<span class="brand-accent">Hive</span></span></h1>
+        <nav>{% block nav %}{% endblock %}</nav>
+      </header>
+      <section class="content">
+        {% block content %}{% endblock %}
+      </section>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,31 +1,32 @@
-<!doctype html>
-<html>
-  <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}SpellingHive{% endblock %}</title>
+{% extends "base.html" %}
+
+{% block body_class %}page-lobby{% endblock %}
+
+{% block scripts %}
     <script src="{{ url_for('static', filename='main.js') }}"></script>
     <script src="{{ url_for('static', filename='lobby.js') }}"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/main.css') }}">
-    <script src="https://cdn.socket.io/4.8.3/socket.io.min.js" defer integrity="sha384-kzavj5fiMwLKzzD1f8S7TeoVIEi7uKHvbTA3ueZkrzYq75pNQUiUi6Dy98Q3fxb0" crossorigin="anonymous"></script>
-  </head>
-  <body>
-    <div id="main">
-      <h1>SpellingHive</h1>
-      <nav>
-      </nav>
-      <section class="content">
-        <h1>Lobby</h1>
-        <div id="player_list" class="list"></div>
-        <div id="controls">
-          <label for="player_name_input">My name:</label>
-          <input id="player_name_input" type="text" class="large_input"/>
-          <button id="start_game_button" class="large_input">Start new game</button>
-        </div>
-        <label for="chat_input">Chat</label>
-        <input id="chat_input" type="text" class="large_input"/>
-      </section>
+{% endblock %}
+
+{% block content %}
+<div class="lobby">
+  <div class="card">
+    <h2 class="card-title">Lobby</h2>
+    <div id="player_list" class="list"></div>
+  </div>
+
+  <div class="card">
+    <div id="controls">
+      <div class="field">
+        <label for="player_name_input">My name</label>
+        <input id="player_name_input" type="text" class="large_input" autocomplete="off" spellcheck="false"/>
+      </div>
+      <button id="start_game_button" class="large_input btn-primary">Start new game</button>
     </div>
-    <div id="messages">
-    </div>
-  </body>
-</html>
+  </div>
+
+  <div class="card chat">
+    <label for="chat_input">Chat</label>
+    <input id="chat_input" type="text" class="large_input" autocomplete="off" placeholder="Say something…"/>
+  </div>
+</div>
+{% endblock %}

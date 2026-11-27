@@ -1,46 +1,45 @@
-<!doctype html>
-<html>
-  <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}SpellingHive{% endblock %}</title>
+{% extends "base.html" %}
+
+{% block body_class %}page-game{% endblock %}
+
+{% block scripts %}
     <script src="{{ url_for('static', filename='draw.js') }}" defer></script>
     <script src="{{ url_for('static', filename='main.js') }}" defer></script>
     <script src="{{ url_for('static', filename='game.js') }}" defer></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/main.css') }}">
-    <script src="https://cdn.socket.io/4.8.3/socket.io.min.js" defer integrity="sha384-kzavj5fiMwLKzzD1f8S7TeoVIEi7uKHvbTA3ueZkrzYq75pNQUiUi6Dy98Q3fxb0" crossorigin="anonymous"></script>
-  </head>
-  <body>
-    <div id="main">
-      <h1>SpellingHive</h1>
-      <nav>
-      </nav>
-      <section class="content">
-        <div id="canvas_container" class="row">
-          <canvas id="main_canvas"></canvas>
-          <div id="letters"></div>
-        </div>
-        <div class="row">
-          <textarea id="play_word_input" name="play_word"></textarea>
-        </div>
-        <div class="row">
-          <button id="submit_word_button" class="large_button">Submit</button>
-          <button id="shuffle_button" class="large_button">Shuffle</button>
-        </div>
-        <div id="word-lists-container" class="row">
-        </div>
-        <div class="row">
-          <label for="chat_input">Chat</label>
-          <input id="chat_input" type="text" class="large_input" />
-        </div>
-        <div class="row">
-        <button id="end_game_button" class="large_button">End game</button>
-        </div>
-      </section>
+{% endblock %}
+
+{% block content %}
+<div class="game">
+  <div class="play-area">
+    <div id="canvas_container" class="row">
+      <canvas id="main_canvas"></canvas>
+      <div id="letters"></div>
     </div>
-    <div id="messages">
+    <div class="row">
+      <textarea id="play_word_input" name="play_word" rows="1"
+                spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="characters"
+                placeholder="Type a word"></textarea>
     </div>
-    <!-- <div id="loading">
-      Loading...
-    </div> -->
-  </body>
-</html>
+    <div class="row button-row">
+      <button id="submit_word_button" class="large_button btn-primary">Submit</button>
+      <button id="shuffle_button" class="large_button">Shuffle</button>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div id="word-lists-container" class="row"></div>
+
+    <div class="card chat">
+      <label for="chat_input">Chat</label>
+      <input id="chat_input" type="text" class="large_input" autocomplete="off" placeholder="Say something…"/>
+    </div>
+
+    <div class="row end-row">
+      <button id="end_game_button" class="large_button btn-quiet">End game</button>
+    </div>
+  </aside>
+</div>
+<!-- <div id="loading">
+  Loading...
+</div> -->
+{% endblock %}
