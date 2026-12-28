@@ -50,6 +50,7 @@ document.addEventListener("DOMContentLoaded", function() {
   console.log('Ready to connect to server. Cookie:', document.cookie);
 
   socket = io({
+    path: '/web/SpellingHive/socket.io',
     transports: ['polling'],
   });
 

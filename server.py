@@ -12,18 +12,23 @@ import re
 import uuid
 from bidict import bidict
 from user import UserMap
-
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Bidirectional mapping of user id to session id
 userMap = UserMap()
 
 app = Flask(__name__)
+
 app.config['SECRET_KEY'] = 'secret!'
+
 socketio = SocketIO(
     app
     # ping_timeout=10,
     # ping_interval=10,
 )
+
+# Set up reverse proxy so the app can live under an arbitrary web root
+app.wsgi_app = ProxyFix(app.wsgi_app, x_prefix=1)
 
 game = Game()
 
@@ -279,4 +284,4 @@ def disconnect(reason):
 
 
 if __name__ == '__main__':
-    socketio.run(app, host='0.0.0.0', port=8123)
+    socketio.run(app, host='0.0.0.0', port=8123, allow_unsafe_werkzeug=True)
